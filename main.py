@@ -35,7 +35,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--full-article",
         action="store_true",
-        help="Jalankan juga eksperimen multi-seed E1 dan skala besar E3 untuk artikel ilmiah.",
+        help="Jalankan juga eksperimen multi-seed E1, E2 (hingga N=20), dan skala besar E3.",
     )
     return parser.parse_args()
 
@@ -72,9 +72,9 @@ def main() -> None:
         show_plot=args.show_plot,
     )
 
-    # 5. Opsional: eksperimen multi-seed E1 & skala besar E3 untuk artikel ilmiah
+    # 5. Opsional: eksperimen multi-seed E1, E2 (hingga N=20), & skala besar E3
     if args.full_article:
-        run_article_experiments(e1_instances=10, e3_instances=5)
+        run_article_experiments(e1_instances=10, e2_instances=10, e3_instances=5)
 
 
 if __name__ == "__main__":

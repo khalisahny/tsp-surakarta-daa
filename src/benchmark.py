@@ -201,7 +201,7 @@ def run_scalability_benchmark(
     Brute Force hanya dijalankan untuk N <= 9.
     """
     print("\n" + "=" * 80)
-    print("PENGUJIAN SKALABILITAS TSP: WAKTU & MEMORI (TITIK ACAK 2D EUCLIDEAN)")
+    print("EKSPERIMEN E2 (RINGKAS): SKALABILITAS WAKTU & MEMORI (TITIK ACAK 2D EUCLIDEAN)")
     print("=" * 80)
 
     rows: List[Dict[str, Any]] = []
@@ -317,11 +317,13 @@ def run_scalability_benchmark(
 
 def run_article_experiments(
     e1_instances: int = 10,
+    e2_instances: int = 10,
     e3_instances: int = 5,
 ) -> Dict[str, pd.DataFrame]:
     """
-    Menjalankan rancangan eksperimen lengkap untuk artikel ilmiah (E1 dan E3):
+    Menjalankan rancangan eksperimen lengkap untuk artikel ilmiah (E1, E2, dan E3):
     - E1: Kualitas vs Optimal (NN & NN+2-opt terhadap Held-Karp pada banyak seed).
+    - E2: Skalabilitas Waktu & Memori naik sampai batas Held-Karp (hingga N = 20).
     - E3: Heuristik Skala Besar (NN vs NN+2-opt untuk N = 50, 100, 200, 500).
     """
     # --- E1: Kualitas vs Optimal (rata-rata & simpangan baku Gap %) ---
@@ -330,7 +332,7 @@ def run_article_experiments(
     print("=" * 80)
 
     e1_rows: List[Dict[str, Any]] = []
-    for n in (5, 8, 10, 12, 14, 16):
+    for n in (5, 8, 10, 12, 14, 16, 18):
         nn_gaps: List[float] = []
         opt_gaps: List[float] = []
         opt_iters: List[int] = []
@@ -364,6 +366,74 @@ def run_article_experiments(
     df_e1.to_csv("results/e1_kualitas_vs_optimal.csv", index=False)
     with pd.option_context("display.max_columns", None, "display.width", 140):
         print(df_e1.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+
+    # --- E2: Skalabilitas Waktu & Memori hingga Batas Held-Karp (N = 5 .. 20) ---
+    print("\n" + "=" * 80)
+    print(f"EKSPERIMEN E2: SKALABILITAS WAKTU & MEMORI HINGGA BATAS HELD-KARP (N <= 20)")
+    print("=" * 80)
+
+    e2_rows: List[Dict[str, Any]] = []
+    for n in (5, 8, 10, 12, 14, 16, 18, 20):
+        trials = e2_instances if n <= 18 else min(e2_instances, 3)
+        hk_times: List[float] = []
+        nn_times: List[float] = []
+        opt_times: List[float] = []
+        hk_mem_kb = 0.0
+        nn_mem_kb = 0.0
+        opt_mem_kb = 0.0
+
+        for seed in range(1, trials + 1):
+            points = generate_random_points(n=n, seed=seed * 200 + n)
+            dist_matrix = compute_euclidean_matrix(points)
+            trace_now = seed == 1
+
+            _, _, hk_ms, hk_kb, _ = measure_execution_metrics(
+                solve_tsp_held_karp,
+                dist_matrix,
+                repeats=1,
+                measure_memory=trace_now,
+                start=0,
+            )
+            _, _, nn_ms, nn_kb, _ = measure_execution_metrics(
+                solve_tsp_nearest_neighbor,
+                dist_matrix,
+                repeats=1,
+                measure_memory=trace_now,
+                start=0,
+            )
+            _, _, opt_ms, opt_kb, _ = measure_execution_metrics(
+                solve_tsp_nn_two_opt_with_stats,
+                dist_matrix,
+                repeats=1,
+                measure_memory=trace_now,
+                start=0,
+            )
+
+            hk_times.append(hk_ms)
+            nn_times.append(nn_ms)
+            opt_times.append(opt_ms)
+            if trace_now:
+                hk_mem_kb, nn_mem_kb, opt_mem_kb = hk_kb, nn_kb, opt_kb
+
+        e2_rows.append(
+            {
+                "N": n,
+                "Instances": trials,
+                "HK_Waktu_Mean_ms": float(np.mean(hk_times)),
+                "HK_Waktu_Std_ms": float(np.std(hk_times, ddof=1)) if trials > 1 else 0.0,
+                "HK_Memori_KB": hk_mem_kb,
+                "HK_Memori_MB": hk_mem_kb / 1024.0,
+                "NN_Waktu_Mean_ms": float(np.mean(nn_times)),
+                "NN_Memori_KB": nn_mem_kb,
+                "TwoOpt_Waktu_Mean_ms": float(np.mean(opt_times)),
+                "TwoOpt_Memori_KB": opt_mem_kb,
+            }
+        )
+
+    df_e2 = pd.DataFrame(e2_rows)
+    df_e2.to_csv("results/e2_skalabilitas_waktu_memori.csv", index=False)
+    with pd.option_context("display.max_columns", None, "display.width", 160):
+        print(df_e2.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
 
     # --- E3: Heuristik Skala Besar (N = 50, 100, 200, 500) ---
     print("\n" + "=" * 80)
@@ -416,7 +486,7 @@ def run_article_experiments(
     with pd.option_context("display.max_columns", None, "display.width", 140):
         print(df_e3.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
 
-    return {"E1": df_e1, "E3": df_e3}
+    return {"E1": df_e1, "E2": df_e2, "E3": df_e3}
 
 
 def plot_scalability_comparison(

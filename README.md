@@ -34,7 +34,7 @@ DAA PROJECT/
    python main.py
    ```
    Opsi tambahan:
-   - `python main.py --full-article` : menjalankan juga eksperimen multi-seed **E1** dan skala besar **E3** ($N = 50 \dots 500$).
+   - `python main.py --full-article` : menjalankan juga eksperimen multi-seed **E1** (hingga $N=18$), **E2** (hingga batas Held-Karp $N=20$), dan skala besar **E3** ($N = 50 \dots 500$).
    - `python main.py --show-plot` : menampilkan jendela grafik `matplotlib` secara interaktif.
 3. Jalankan unit test:
    ```bash
