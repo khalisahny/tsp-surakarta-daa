@@ -50,3 +50,42 @@ def compute_euclidean_matrix(points: np.ndarray) -> np.ndarray:
     """
     diff = points[:, np.newaxis, :] - points[np.newaxis, :, :]
     return np.sqrt(np.sum(diff * diff, axis=-1))
+
+
+def generate_clustered_points(
+    n: int,
+    n_clusters: int = 3,
+    seed: int = 42,
+    scale: float = 100.0,
+    cluster_std: float = 8.0,
+) -> np.ndarray:
+    """
+    Membangkitkan N titik koordinat 2D yang berkelompok (clustered) untuk simulasi zona pengantaran.
+    """
+    rng = np.random.default_rng(seed)
+    k = max(1, min(n_clusters, n))
+    centers = rng.uniform(scale * 0.15, scale * 0.85, size=(k, 2))
+    cluster_ids = rng.integers(0, k, size=n)
+    noise = rng.normal(0.0, cluster_std, size=(n, 2))
+    points = np.clip(centers[cluster_ids] + noise, 0.0, scale)
+    return points
+
+
+def compute_haversine_matrix(coords_deg: np.ndarray) -> np.ndarray:
+    """
+    Menghitung matriks jarak Haversine (dalam km) berukuran N x N dari koordinat GPS (lat, lon) derajat.
+    """
+    earth_radius_km = 6371.0
+    rad = np.radians(coords_deg)
+    lat = rad[:, 0][:, np.newaxis]
+    lon = rad[:, 1][:, np.newaxis]
+
+    dlat = lat - lat.T
+    dlon = lon - lon.T
+
+    a = np.sin(dlat / 2.0) ** 2 + np.cos(lat) * np.cos(lat.T) * (np.sin(dlon / 2.0) ** 2)
+    a = np.clip(a, 0.0, 1.0)
+    c = 2.0 * np.arcsin(np.sqrt(a))
+    dist_matrix = earth_radius_km * c
+    np.fill_diagonal(dist_matrix, 0.0)
+    return dist_matrix

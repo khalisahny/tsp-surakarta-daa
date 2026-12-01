@@ -5,8 +5,10 @@ Pengguna dapat mengubah atau menimpa angka pada SURAKARTA_DISTANCE_MATRIX secara
 untuk menyesuaikan jarak rute riil (dalam satuan kilometer).
 """
 
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 import numpy as np
+
+from .utils import compute_haversine_matrix
 
 
 # ==============================================================================
@@ -65,3 +67,40 @@ def get_surakarta_data() -> Tuple[List[str], np.ndarray]:
             "Jumlah lokasi tidak cocok dengan dimensi SURAKARTA_DISTANCE_MATRIX."
         )
     return list(SURAKARTA_LOCATIONS), dist_array
+
+
+# ==============================================================================
+# 3. DATA KASUS NYATA SKALA MENENGAH: 16 TITIK KOORDINAT GPS (HAVERSINE)
+#    Mengacu pada Eksperimen E4 (15-20 titik nyata dengan jarak Haversine).
+#    Format setiap item: (Nama Lokasi, (Latitude, Longitude)) dalam derajat.
+# ==============================================================================
+SURAKARTA_HAVERSINE_POINTS: List[Tuple[str, Tuple[float, float]]] = [
+    ("Hub Expedisi Jebres", (-7.5595, 110.8485)),      # Index 0 (Depot)
+    ("Kampus UNS Kentingan", (-7.5597, 110.8565)),     # Index 1
+    ("Stasiun Solo Balapan", (-7.5570, 110.8213)),     # Index 2
+    ("Pasar Gede Solo", (-7.5690, 110.8299)),          # Index 3
+    ("Solo Paragon Mall", (-7.5612, 110.8087)),        # Index 4
+    ("Kampung Batik Kauman", (-7.5734, 110.8266)),     # Index 5
+    ("Alun-Alun Utara Keraton", (-7.5764, 110.8280)),  # Index 6
+    ("Solo Grand Mall", (-7.5637, 110.8037)),          # Index 7
+    ("Stasiun Purwosari", (-7.5638, 110.7955)),        # Index 8
+    ("Terminal Tirtonadi", (-7.5515, 110.8180)),       # Index 9
+    ("Stadion Manahan", (-7.5558, 110.8065)),          # Index 10
+    ("Pura Mangkunegaran", (-7.5673, 110.8229)),       # Index 11
+    ("Taman Balekambang", (-7.5528, 110.8086)),        # Index 12
+    ("RSUD Dr. Moewardi", (-7.5596, 110.8414)),        # Index 13
+    ("Pasar Klewer", (-7.5754, 110.8256)),             # Index 14
+    ("Taman Sriwedari", (-7.5680, 110.8129)),          # Index 15
+]
+
+
+def get_surakarta_haversine_data() -> Tuple[List[str], np.ndarray, np.ndarray]:
+    """
+    Mengembalikan (nama_lokasi, matriks_jarak_haversine_km, array_koordinat)
+    untuk 16 titik pengantaran nyata di Kota Surakarta.
+    """
+    names = [item[0] for item in SURAKARTA_HAVERSINE_POINTS]
+    coords = np.array([item[1] for item in SURAKARTA_HAVERSINE_POINTS], dtype=np.float64)
+    dist_matrix = compute_haversine_matrix(coords)
+    validate_distance_matrix(dist_matrix)
+    return names, dist_matrix, coords

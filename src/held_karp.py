@@ -12,13 +12,25 @@ from typing import List, Tuple
 import numpy as np
 
 
+def _masks_by_popcount(m: int) -> List[np.ndarray]:
+    """
+    Mengelompokkan seluruh bitmask 0..(2^m - 1) berdasarkan jumlah bit aktif (popcount).
+    Mengembalikan list di mana indeks k berisi array mask dengan tepat k bit aktif.
+    """
+    all_masks = np.arange(1 << m, dtype=np.int32)
+    popcounts = np.zeros(1 << m, dtype=np.int32)
+    for bit in range(m):
+        popcounts += (all_masks >> bit) & 1
+    return [all_masks[popcounts == k] for k in range(m + 1)]
+
+
 def solve_tsp_held_karp(
     dist_matrix: np.ndarray,
     start: int = 0,
 ) -> Tuple[List[int], float]:
     """
     Menyelesaikan TSP secara eksak (optimal global) menggunakan algoritma Held-Karp
-    dengan bitmasking dan memoisasi top-down / tabel NumPy.
+    dengan bitmasking dan tabel DP berbasis NumPy.
 
     Parameter:
         dist_matrix : Matriks jarak 2D berukuran N x N.
@@ -36,59 +48,44 @@ def solve_tsp_held_karp(
     m = len(other_nodes)
     full_mask = (1 << m) - 1
 
-    # Matriks jarak lokal antara `start` dan `other_nodes`, serta antar `other_nodes`
-    dist_from_start = [float(dist_matrix[start, node]) for node in other_nodes]
-    dist_to_start = [float(dist_matrix[node, start]) for node in other_nodes]
-    sub_dist = [
-        [float(dist_matrix[other_nodes[u], other_nodes[v]]) for v in range(m)]
-        for u in range(m)
-    ]
+    idx_arr = np.array(other_nodes, dtype=np.int32)
+    dist_from_start = dist_matrix[start, idx_arr].astype(np.float64)
+    dist_to_start = dist_matrix[idx_arr, start].astype(np.float64)
+    sub_dist = dist_matrix[np.ix_(idx_arr, idx_arr)].astype(np.float64)
 
     # Tabel memoisasi NumPy berukuran (2^(N-1), N-1) agar hemat memori
-    # dp[mask, last] menyimpan biaya minimum untuk mengunjungi himpunan `mask` dan berakhir di `last`
+    # dp[mask, last] menyimpan biaya minimum mengunjungi himpunan `mask` dan berakhir di `last`
     dp = np.full((1 << m, m), np.inf, dtype=np.float64)
     parent = np.full((1 << m, m), -1, dtype=np.int32)
 
-    # Basis DP: rute langsung dari `start` ke masing-masing kota `i`
+    # Basis DP (ukuran himpunan = 1): rute langsung dari `start` ke kota `i`
     for i in range(m):
         dp[1 << i, i] = dist_from_start[i]
 
-    # Precompute daftar subset berdasarkan ukuran (popcount) atau iterasi mask bertingkat
-    # Iterasi dari mask kecil ke besar menjamin seluruh subproblem yang dibutuhkan sudah termemoisasi
-    for mask in range(1, 1 << m):
-        # Ambil semua bit aktif dalam mask saat ini
-        active_bits = [u for u in range(m) if (mask & (1 << u))]
-        if len(active_bits) < 2:
-            continue
+    # Kelompokkan mask berdasarkan jumlah kota yang telah dikunjungi (k = 2 .. m)
+    masks_by_k = _masks_by_popcount(m)
 
-        for last in active_bits:
-            prev_mask = mask ^ (1 << last)
-            prev_row = dp[prev_mask]
+    for k in range(2, m + 1):
+        masks_k = masks_by_k[k]
+        for last in range(m):
+            bit_last = 1 << last
+            sub_masks = masks_k[(masks_k & bit_last) != 0]
+            if sub_masks.size == 0:
+                continue
 
-            best_val = float("inf")
-            best_prev = -1
-            col_dist = sub_dist
+            prev_masks = sub_masks ^ bit_last
+            # Hitung seluruh kandidat biaya dari `prev` -> `last` secara vektorisasi NumPy
+            candidates = dp[prev_masks] + sub_dist[:, last]
+            best_prev = np.argmin(candidates, axis=1)
+            row_idx = np.arange(sub_masks.size)
 
-            for prev in active_bits:
-                if prev == last:
-                    continue
-                cand = float(prev_row[prev]) + col_dist[prev][last]
-                if cand < best_val:
-                    best_val = cand
-                    best_prev = prev
-
-            dp[mask, last] = best_val
-            parent[mask, last] = best_prev
+            dp[sub_masks, last] = candidates[row_idx, best_prev]
+            parent[sub_masks, last] = best_prev
 
     # Tutup tur dengan kembali ke kota `start`
-    best_total = float("inf")
-    best_last = -1
-    final_row = dp[full_mask]
-    for last in range(m):
-        cand = float(final_row[last]) + dist_to_start[last]
-        if cand < best_total:
-            best_total = cand
-            best_last = last
+    final_candidates = dp[full_mask] + dist_to_start
+    best_last = int(np.argmin(final_candidates))
+    best_total = float(final_candidates[best_last])
 
     # Rekonstruksi rute optimal secara mundur dari `best_last` menuju `start`
     reversed_order: List[int] = []
@@ -101,4 +98,4 @@ def solve_tsp_held_karp(
         curr_idx = prev_idx
 
     best_route = [start, *reversed(reversed_order), start]
-    return best_route, float(best_total)
+    return best_route, best_total

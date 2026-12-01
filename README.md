@@ -1,46 +1,47 @@
 # Studi Kasus & Benchmark Algoritma TSP — Rute Pengantaran Kurir Kota Surakarta (Solo)
 
-Proyek ini membandingkan tiga algoritma penyelesaian **Traveling Salesperson Problem (TSP)** pada studi kasus rute pengantaran paket kurir untuk 8 lokasi nyata di Kota Surakarta serta pengujian skalabilitas pada titik acak 2D (jarak Euclidean).
+Proyek ini membandingkan algoritma penyelesaian **Traveling Salesperson Problem (TSP)** pada studi kasus rute pengantaran paket kurir di Kota Surakarta (matriks jarak manual 8 titik & koordinat GPS Haversine 16 titik) serta pengujian skalabilitas waktu (`time.perf_counter`) dan memori (`tracemalloc`).
 
 ## Struktur Proyek
 
 ```text
 DAA PROJECT/
-├── main.py                  # Entry point utama (studi kasus + benchmark + grafik)
+├── main.py                  # Entry point utama (studi kasus + Haversine + benchmark + grafik)
 ├── requirements.txt         # Daftar dependensi Python (numpy, pandas, matplotlib)
 ├── src/
 │   ├── __init__.py
-│   ├── data_surakarta.py    # Daftar 8 lokasi Surakarta & matriks jarak 2D manual (km)
-│   ├── utils.py             # Validasi rute, hitung jarak, dan generator titik acak 2D
+│   ├── data_surakarta.py    # 8 lokasi matriks manual & 16 titik GPS Surakarta (Haversine)
+│   ├── utils.py             # Validasi rute, Euclidean, Haversine, generator seragam & clustered
 │   ├── brute_force.py       # Brute Force / Exhaustive Search O(N!), khusus N <= 9
 │   ├── held_karp.py         # Dynamic Programming (Held-Karp) bitmasking O(N^2 * 2^N)
 │   ├── nearest_neighbor.py  # Greedy Nearest Neighbor O(N^2)
-│   └── benchmark.py         # Pengukuran waktu perf_counter, tabel DataFrame, & grafik
+│   ├── two_opt.py           # Perbaikan lokal 2-opt (delta cost + jumlah iterasi)
+│   └── benchmark.py         # Pengukuran waktu, tracemalloc, eksperimen E1-E4, & grafik
 ├── tests/
-│   └── test_tsp.py          # Unit test validasi akurasi dan batas N
-├── results/                 # Output CSV hasil benchmark skalabilitas
-└── figures/                 # Output grafik perbandingan waktu eksekusi (skala log)
+│   └── test_tsp.py          # Unit test validasi akurasi, 2-opt, Haversine, & batas N
+├── results/                 # Output CSV hasil benchmark & eksperimen
+└── figures/                 # Output grafik waktu (log), memori (log), & gap kualitas
 ```
 
 ## Cara Menjalankan
 
-1. Aktifkan virtual environment atau pastikan dependensi terpasang:
+1. Pastikan dependensi terpasang:
    ```bash
    pip install -r requirements.txt
    ```
-2. Jalankan program utama:
+2. Jalankan studi kasus & benchmark utama:
    ```bash
    python main.py
    ```
-   Untuk menampilkan jendela grafik secara interaktif:
-   ```bash
-   python main.py --show-plot
-   ```
+   Opsi tambahan:
+   - `python main.py --full-article` : menjalankan juga eksperimen multi-seed **E1** dan skala besar **E3** ($N = 50 \dots 500$).
+   - `python main.py --show-plot` : menampilkan jendela grafik `matplotlib` secara interaktif.
 3. Jalankan unit test:
    ```bash
    python -m unittest discover -s tests -v
    ```
 
-## Mengubah Matriks Jarak Surakarta
+## Mengubah Data Nyata Surakarta
 
-Buka file `src/data_surakarta.py` dan ubah langsung nilai pada variabel `SURAKARTA_DISTANCE_MATRIX` (dalam satuan kilometer).
+- **Matriks manual (8 lokasi):** ubah `SURAKARTA_LOCATIONS` dan `SURAKARTA_DISTANCE_MATRIX` di `src/data_surakarta.py`.
+- **Koordinat GPS (Haversine 16 lokasi):** ubah atau tambah daftar `(Nama, (Latitude, Longitude))` pada `SURAKARTA_HAVERSINE_POINTS` di `src/data_surakarta.py`.
