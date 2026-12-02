@@ -15,7 +15,7 @@ from .utils import compute_haversine_matrix
 # 1. DAFTAR 8 LOKASI PENGANTARAN NYATA DI KOTA SURAKARTA (SOLO)
 # ==============================================================================
 SURAKARTA_LOCATIONS: List[str] = [
-    "Hub Expedisi Jebres",       # Index 0 (Depot / Start-Finish)
+    "SPX Express Jebres 2 Hub",  # Index 0 (Depot / Start-Finish)
     "Kampus UNS Kentingan",      # Index 1
     "Stasiun Solo Balapan",      # Index 2
     "Pasar Gede Solo",           # Index 3
@@ -33,14 +33,14 @@ SURAKARTA_LOCATIONS: List[str] = [
 # ==============================================================================
 SURAKARTA_DISTANCE_MATRIX: List[List[float]] = [
     #  0     1     2     3     4     5     6     7
-    [0.0,  1.6,  3.5,  2.8,  4.9,  3.6,  3.9,  5.5],  # 0: Hub Expedisi Jebres
-    [1.6,  0.0,  4.8,  4.0,  6.1,  4.8,  5.1,  6.7],  # 1: Kampus UNS Kentingan
-    [3.5,  4.8,  0.0,  2.1,  2.0,  2.8,  3.1,  2.8],  # 2: Stasiun Solo Balapan
-    [2.8,  4.0,  2.1,  0.0,  2.9,  1.1,  1.3,  3.6],  # 3: Pasar Gede Solo
-    [4.9,  6.1,  2.0,  2.9,  0.0,  2.4,  2.7,  1.3],  # 4: Solo Paragon Mall
-    [3.6,  4.8,  2.8,  1.1,  2.4,  0.0,  0.7,  2.6],  # 5: Kampung Batik Kauman
-    [3.9,  5.1,  3.1,  1.3,  2.7,  0.7,  0.0,  2.9],  # 6: Alun-Alun Utara Keraton
-    [5.5,  6.7,  2.8,  3.6,  1.3,  2.6,  2.9,  0.0],  # 7: Solo Grand Mall
+    [0.0,  2.6,  2.0,  1.0,  3.6,  2.0,  1.7,  4.1],  # 0: SPX Express Jebres 2 Hub 
+    [2.6,  0.0,  4.2,  3.6,  6.0,  4.6,  4.3,  6.7],  # 1: Kampus UNS Kentingan
+    [2.0,  4.2,  0.0,  2.5,  2.0,  2.8,  2.8,  2.8],  # 2: Stasiun Solo Balapan
+    [1.0,  3.6,  2.5,  0.0,  3.1,  1.0,  0.6,  3.1],  # 3: Pasar Gede Solo
+    [3.6,  6.0,  2.0,  3.1,  0.0,  2.6,  2.8,  0.7],  # 4: Solo Paragon Mall
+    [2.0,  4.6,  2.8,  1.0,  2.6,  0.0,  0.7,  2.5],  # 5: Kampung Batik Kauman
+    [1.7,  4.3,  2.8,  0.6,  2.8,  0.7,  0.0,  3.5],  # 6: Alun-Alun Utara Keraton
+    [4.1,  6.7,  2.8,  3.1,  0.7,  2.5,  3.5,  0.0],  # 7: Solo Grand Mall
 ]
 
 
@@ -75,22 +75,22 @@ def get_surakarta_data() -> Tuple[List[str], np.ndarray]:
 #    Format setiap item: (Nama Lokasi, (Latitude, Longitude)) dalam derajat.
 # ==============================================================================
 SURAKARTA_HAVERSINE_POINTS: List[Tuple[str, Tuple[float, float]]] = [
-    ("Hub Expedisi Jebres", (-7.5595, 110.8485)),      # Index 0 (Depot)
-    ("Kampus UNS Kentingan", (-7.5597, 110.8565)),     # Index 1
-    ("Stasiun Solo Balapan", (-7.5570, 110.8213)),     # Index 2
-    ("Pasar Gede Solo", (-7.5690, 110.8299)),          # Index 3
-    ("Solo Paragon Mall", (-7.5612, 110.8087)),        # Index 4
-    ("Kampung Batik Kauman", (-7.5734, 110.8266)),     # Index 5
-    ("Alun-Alun Utara Keraton", (-7.5764, 110.8280)),  # Index 6
-    ("Solo Grand Mall", (-7.5637, 110.8037)),          # Index 7
-    ("Stasiun Purwosari", (-7.5638, 110.7955)),        # Index 8
-    ("Terminal Tirtonadi", (-7.5515, 110.8180)),       # Index 9
-    ("Stadion Manahan", (-7.5558, 110.8065)),          # Index 10
-    ("Pura Mangkunegaran", (-7.5673, 110.8229)),       # Index 11
-    ("Taman Balekambang", (-7.5528, 110.8086)),        # Index 12
-    ("RSUD Dr. Moewardi", (-7.5596, 110.8414)),        # Index 13
-    ("Pasar Klewer", (-7.5754, 110.8256)),             # Index 14
-    ("Taman Sriwedari", (-7.5680, 110.8129)),          # Index 15
+    ("SPX Express Jebres 2 Hub", (-7.5618, 110.8363)), # Index 0 (Depot)
+    ("Kampus UNS Kentingan", (-7.5594, 110.8563)),     # Index 1
+    ("Stasiun Solo Balapan", (-7.5566, 110.8214)),     # Index 2
+    ("Pasar Gede Solo", (-7.5696, 110.8316)),          # Index 3
+    ("Solo Paragon Mall", (-7.5622, 110.8100)),        # Index 4
+    ("Kampung Batik Kauman", (-7.5731, 110.8263)),     # Index 5
+    ("Alun-Alun Utara Keraton", (-7.5740, 110.8296)),  # Index 6
+    ("Solo Grand Mall", (-7.5665, 110.8075)),          # Index 7
+    ("Stasiun Purwosari", (-7.5615, 110.7965)),        # Index 8
+    ("Terminal Tirtonadi", (-7.5512, 110.8185)),       # Index 9
+    ("Stadion Manahan", (-7.5554, 110.8065)),          # Index 10
+    ("Pura Mangkunegaran", (-7.5666, 110.8229)),       # Index 11
+    ("Taman Balekambang", (-7.5533, 110.8099)),        # Index 12
+    ("RSUD Dr. Moewardi", (-7.5585, 110.8419)),        # Index 13
+    ("Pasar Klewer", (-7.5752, 110.8267)),             # Index 14
+    ("Taman Sriwedari", (-7.5683, 110.8130)),          # Index 15
 ]
 
 
